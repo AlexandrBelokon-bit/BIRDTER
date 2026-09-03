@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Обзор · BIRDTER{% endblock %}
+{% block content %}
+  <header class="page-header page-header-with-copy">
+    <div><h1>Обзор</h1><p>Свежие публикации всего сообщества</p></div>
+  </header>
+  <section class="post-list" aria-label="Все публикации">
+    {% for post in posts %}
+      {% include "partials/post_card.html" %}
+    {% empty %}
+      <div class="empty-state"><h2>Публикаций ещё нет</h2><p>Здесь появятся записи сообщества.</p></div>
+    {% endfor %}
+  </section>
+  {% include "partials/pagination.html" %}
+{% endblock %}
+

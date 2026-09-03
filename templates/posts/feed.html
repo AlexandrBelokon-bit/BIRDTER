@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Главная · BIRDTER{% endblock %}
+{% block content %}
+  <header class="page-header"><h1>Главная</h1></header>
+
+  {% if user.is_authenticated %}
+    <section class="composer">
+      <span class="avatar">{% include "partials/avatar_content.html" with avatar_user=user %}</span>
+      <form method="post" action="{% url 'posts:create' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.text }}
+        {% if form.text.errors %}<div class="field-errors">{{ form.text.errors }}</div>{% endif %}
+        {% if form.images.errors %}<div class="field-errors">{{ form.images.errors }}</div>{% endif %}
+        {% if form.videos.errors %}<div class="field-errors">{{ form.videos.errors }}</div>{% endif %}
+        <div class="composer-footer">
+          <div class="composer-tools">
+            <div class="file-picker">
+              <label class="image-picker" for="{{ form.images.id_for_label }}">
+                <span aria-hidden="true">▧</span>
+                <span data-file-status>Добавить фото</span>
+              </label>
+              {{ form.images }}
+            </div>
+            <div class="file-picker">
+              <label class="image-picker" for="{{ form.videos.id_for_label }}">
+                <span aria-hidden="true">▶</span>
+                <span data-file-status>Добавить видео</span>
+              </label>
+              {{ form.videos }}
+            </div>
+            <span><strong data-char-count>0</strong>/500</span>
+          </div>
+          <button class="button button-primary" type="submit">Опубликовать</button>
+        </div>
+      </form>
+    </section>
+  {% else %}
+    <section class="guest-banner">
+      <div>
+        <strong>Читайте BIRDTER без регистрации</strong>
+        <p>Чтобы публиковать, ставить реакции и подписываться, войдите в аккаунт.</p>
+      </div>
+      <a class="button button-primary" href="{% url 'login' %}">Войти</a>
+    </section>
+  {% endif %}
+
+  <section class="post-list" aria-label="Лента публикаций">
+    {% for post in posts %}
+      {% include "partials/post_card.html" %}
+    {% empty %}
+      <div class="empty-state">
+        <span aria-hidden="true">✦</span>
+        <h2>Лента пока пуста</h2>
+        <p>Опубликуйте первую запись или загляните в раздел «Обзор».</p>
+      </div>
+    {% endfor %}
+  </section>
+  {% include "partials/pagination.html" %}
+{% endblock %}

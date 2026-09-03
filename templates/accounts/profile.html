@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.public_name }} · BIRDTER{% endblock %}
+{% block content %}
+  <header class="page-header page-header-with-copy">
+    <div><h1>{{ profile_user.public_name }}</h1><p>{{ profile_user.posts.count }} публикаций</p></div>
+  </header>
+
+  <section class="profile-card">
+    <div class="profile-cover"><span aria-hidden="true">BIRDTER / @{{ profile_user.username }}</span></div>
+    <div class="profile-content">
+      <div class="profile-topline">
+        <span class="avatar avatar-profile">{% include "partials/avatar_content.html" with avatar_user=profile_user %}</span>
+        <div class="profile-actions">
+          {% if user == profile_user %}
+            <a class="button button-secondary" href="{% url 'accounts:profile_edit' %}">Редактировать профиль</a>
+          {% elif user.is_authenticated %}
+            <div class="profile-action-group">
+              <form method="post" action="{% url 'accounts:follow_toggle' profile_user.username %}">
+                {% csrf_token %}
+                <button class="button {% if is_following %}button-secondary{% else %}button-primary{% endif %}" type="submit">
+                  {% if is_following %}Отписаться{% else %}Подписаться{% endif %}
+                </button>
+              </form>
+              <a class="button button-secondary" href="{% url 'messaging:conversation' profile_user.username %}">Написать</a>
+            </div>
+          {% else %}
+            <a class="button button-primary" href="{% url 'login' %}?next={{ request.path }}">Войти, чтобы подписаться</a>
+          {% endif %}
+        </div>
+      </div>
+      <h2>{{ profile_user.public_name }}</h2>
+      <p class="profile-handle">@{{ profile_user.username }}</p>
+      {% if profile_user.bio %}<p class="profile-bio">{{ profile_user.bio }}</p>{% endif %}
+      <div class="profile-details">
+        <span>На BIRDTER с {{ profile_user.date_joined|date:"F Y" }}</span>
+        {% if profile_user.website %}<a href="{{ profile_user.website }}" rel="nofollow noopener" target="_blank">{{ profile_user.website }}</a>{% endif %}
+      </div>
+      <div class="profile-stats">
+        <span><strong>{{ profile_user.following_count }}</strong> подписок</span>
+        <span><strong>{{ profile_user.followers_count }}</strong> подписчиков</span>
+      </div>
+    </div>
+    <div class="profile-tabs"><span class="is-active">Публикации</span></div>
+  </section>
+
+  <section class="post-list">
+    {% for post in posts %}
+      {% include "partials/post_card.html" %}
+    {% empty %}
+      <div class="empty-state"><h2>Публикаций пока нет</h2><p>@{{ profile_user.username }} ещё ничего не опубликовал.</p></div>
+    {% endfor %}
+  </section>
+{% endblock %}

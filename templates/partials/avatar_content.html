@@ -1,0 +1,5 @@
+{% if avatar_user.avatar %}
+  <img class="avatar-image" src="{{ avatar_user.avatar.url }}" alt="Аватар {{ avatar_user.public_name }}">
+{% else %}
+  {{ avatar_user.public_name|first|upper }}
+{% endif %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}#{{ hashtag.name }} · BIRDTER{% endblock %}
+{% block content %}
+  <header class="page-header page-header-with-copy">
+    <div><h1>#{{ hashtag.name }}</h1><p>Публикации по теме</p></div>
+  </header>
+  <section class="post-list">
+    {% for post in posts %}
+      {% include "partials/post_card.html" %}
+    {% empty %}
+      <div class="empty-state"><h2>Здесь пока тихо</h2></div>
+    {% endfor %}
+  </section>
+  {% include "partials/pagination.html" %}
+{% endblock %}
+

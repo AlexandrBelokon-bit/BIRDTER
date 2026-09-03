@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Поиск · BIRDTER{% endblock %}
+{% block content %}
+  <header class="page-header"><h1>Поиск</h1></header>
+  <form class="mobile-search" method="get" action="{% url 'posts:search' %}">
+    <label class="sr-only" for="page-search">Поиск</label>
+    <input id="page-search" name="q" type="search" value="{{ query }}" placeholder="Публикации и пользователи" autofocus>
+    <button class="button button-primary" type="submit">Найти</button>
+  </form>
+
+  {% if query %}
+    {% if users %}
+      <section class="search-section">
+        <h2>Люди</h2>
+        <div class="user-results">
+          {% for result_user in users %}
+            <a class="user-result" href="{% url 'accounts:profile' result_user.username %}">
+              <span class="avatar avatar-small">{% include "partials/avatar_content.html" with avatar_user=result_user %}</span>
+              <span><strong>{{ result_user.public_name }}</strong><small>@{{ result_user.username }} · {{ result_user.posts_count }} публикаций</small></span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+    <div class="section-title"><h2>Публикации</h2><span>по запросу «{{ query }}»</span></div>
+    <section class="post-list">
+      {% for post in posts %}
+        {% include "partials/post_card.html" %}
+      {% empty %}
+        <div class="empty-state"><h2>Ничего не найдено</h2><p>Попробуйте другой запрос или хэштег.</p></div>
+      {% endfor %}
+    </section>
+    {% include "partials/pagination.html" %}
+  {% else %}
+    <div class="empty-state"><span aria-hidden="true">⌕</span><h2>Что будем искать?</h2><p>Введите имя пользователя, тему или фразу.</p></div>
+  {% endif %}
+{% endblock %}

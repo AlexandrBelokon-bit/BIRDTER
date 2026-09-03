@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ target_user.public_name }} · Сообщения · BIRDTER{% endblock %}
+{% block content %}
+  <header class="page-header page-header-back">
+    <a href="{% url 'messaging:inbox' %}" aria-label="Назад">←</a>
+    <a class="conversation-heading" href="{% url 'accounts:profile' target_user.username %}">
+      <span class="avatar avatar-small">{% include "partials/avatar_content.html" with avatar_user=target_user %}</span>
+      <span><strong>{{ target_user.public_name }}</strong><small>@{{ target_user.username }}</small></span>
+    </a>
+  </header>
+  <section class="conversation-page" data-conversation-id="{{ conversation.pk }}" data-current-username="{{ user.username }}">
+    <div class="message-list" data-message-list>
+      {% for message in conversation_messages %}
+        <article class="message-bubble {% if message.author == user %}is-own{% endif %}">
+          <p>{{ message.text|linebreaksbr }}</p>
+          <time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:'H:i' }}</time>
+        </article>
+      {% empty %}
+        <p class="conversation-empty" data-conversation-empty>Начните разговор первым сообщением.</p>
+      {% endfor %}
+    </div>
+    <form class="message-composer" method="post" data-message-form>
+      {% csrf_token %}
+      {{ form.text }}
+      {% if form.text.errors %}<div class="field-errors">{{ form.text.errors }}</div>{% endif %}
+      <div class="message-composer-footer">
+        <span>До 2000 символов</span>
+        <button class="button button-primary" type="submit">Отправить</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

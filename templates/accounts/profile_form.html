@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Редактирование профиля · BIRDTER{% endblock %}
+{% block content %}
+  <header class="page-header"><h1>Редактировать профиль</h1></header>
+  <section class="form-page">
+    <form method="post" class="styled-form" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% if user.avatar %}
+        <div class="avatar-edit-preview">
+          <span class="avatar avatar-profile">{% include "partials/avatar_content.html" with avatar_user=user %}</span>
+          <span>Текущий аватар</span>
+        </div>
+      {% endif %}
+      {% for field in form %}
+        <div class="form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="help-text">{{ field.help_text|safe }}</div>{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <div class="form-actions">
+        <a class="button button-secondary" href="{% url 'accounts:profile' user.username %}">Отмена</a>
+        <button class="button button-primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

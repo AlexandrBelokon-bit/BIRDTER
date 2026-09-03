@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Тренды · BIRDTER{% endblock %}
+{% block content %}
+  <header class="page-header page-header-with-copy"><div><h1>Тренды</h1><p>Популярные темы за последние семь дней</p></div></header>
+  <section class="trends-page">
+    {% for trend in trends %}
+      <a class="trend-row" href="{% url 'posts:hashtag' trend.name %}">
+        <span class="trend-rank">{{ forloop.counter|stringformat:"02d" }}</span>
+        <span><strong>#{{ trend.name }}</strong><small>{{ trend.recent_posts_count }} публикаций за неделю</small></span>
+        <span aria-hidden="true">→</span>
+      </a>
+    {% empty %}
+      <div class="empty-state"><h2>Тренды ещё формируются</h2><p>Добавьте хэштег в публикацию, чтобы начать новую тему.</p></div>
+    {% endfor %}
+  </section>
+{% endblock %}

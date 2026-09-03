@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Удалить комментарий · BIRDTER{% endblock %}
+{% block content %}
+  <header class="page-header page-header-back">
+    <a href="{{ comment.post.get_absolute_url }}" aria-label="Назад">←</a>
+    <h1>Удалить комментарий</h1>
+  </header>
+  <section class="form-page">
+    <div class="confirm-card">
+      <p>{{ comment.text }}</p>
+      <span>Это действие нельзя отменить.</span>
+      <form method="post" class="form-actions">
+        {% csrf_token %}
+        <a class="button button-secondary" href="{{ comment.post.get_absolute_url }}">Отмена</a>
+        <button class="button button-danger" type="submit">Удалить</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

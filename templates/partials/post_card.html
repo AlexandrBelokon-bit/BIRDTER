@@ -1,0 +1,82 @@
+<article class="post-card">
+  <div class="post-avatar">
+    <a class="avatar" href="{% url 'accounts:profile' post.author.username %}" aria-label="Профиль {{ post.author.public_name }}">
+      {% include "partials/avatar_content.html" with avatar_user=post.author %}
+    </a>
+  </div>
+  <div class="post-body">
+    <header class="post-meta">
+      <a class="post-author" href="{% url 'accounts:profile' post.author.username %}">{{ post.author.public_name }}</a>
+      <a class="post-handle" href="{% url 'accounts:profile' post.author.username %}">@{{ post.author.username }}</a>
+      <span aria-hidden="true">·</span>
+      <a class="post-time" href="{% url 'posts:detail' post.pk %}">{{ post.created_at|timesince }} назад</a>
+      {% if user == post.author %}
+        <span class="post-owner-actions">
+          <a href="{% url 'posts:edit' post.pk %}">Изменить</a>
+          <a class="danger-link" href="{% url 'posts:delete' post.pk %}">Удалить</a>
+        </span>
+      {% endif %}
+    </header>
+
+    <p class="post-text">{{ post.text|linebreaksbr }}</p>
+    {% if post.hashtags.all %}
+      <div class="post-tags">
+        {% for hashtag in post.hashtags.all %}
+          <a href="{% url 'posts:hashtag' hashtag.name %}">#{{ hashtag.name }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% with media_items=post.media_items %}
+      {% if media_items %}
+        <div class="post-media post-media-count-{{ media_items|length }}">
+          {% for item in media_items %}
+            {% if item.image %}
+              <a href="{{ item.image.url }}" target="_blank" rel="noopener" aria-label="Открыть изображение публикации">
+                <img src="{{ item.image.url }}" alt="Изображение публикации {{ post.pk }}" loading="lazy">
+              </a>
+            {% else %}
+              <div class="post-video-item">
+                <video controls preload="metadata" aria-label="Видео публикации {{ post.pk }}">
+                  <source src="{{ item.video.url }}" type="{{ item.mime_type }}">
+                  Ваш браузер не поддерживает воспроизведение видео.
+                </video>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <footer class="post-actions">
+      <a class="action-button" href="{% url 'posts:detail' post.pk %}" aria-label="Открыть публикацию">
+        <span aria-hidden="true">↗</span><span>Открыть</span>
+      </a>
+      <a class="action-button" href="{% url 'posts:detail' post.pk %}#comments-heading" aria-label="Комментарии">
+        <span aria-hidden="true">◌</span><span>{{ post.comments_count|default:0 }}</span>
+      </a>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'posts:react' post.pk 'like' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="action-button reaction-like {% if post.viewer_reaction == 'like' %}is-active{% endif %}" type="submit" aria-label="Нравится">
+            <span aria-hidden="true">♡</span><span>{{ post.likes_count }}</span>
+          </button>
+        </form>
+        <form method="post" action="{% url 'posts:react' post.pk 'dislike' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="action-button reaction-dislike {% if post.viewer_reaction == 'dislike' %}is-active{% endif %}" type="submit" aria-label="Не нравится">
+            <span aria-hidden="true">↓</span><span>{{ post.dislikes_count }}</span>
+          </button>
+        </form>
+      {% else %}
+        <a class="action-button" href="{% url 'login' %}?next={{ request.path }}" aria-label="Войдите, чтобы поставить лайк">
+          <span aria-hidden="true">♡</span><span>{{ post.likes_count }}</span>
+        </a>
+        <a class="action-button" href="{% url 'login' %}?next={{ request.path }}" aria-label="Войдите, чтобы поставить дизлайк">
+          <span aria-hidden="true">↓</span><span>{{ post.dislikes_count }}</span>
+        </a>
+      {% endif %}
+    </footer>
+  </div>
+</article>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Вход · BIRDTER{% endblock %}
+{% block content %}
+  <section class="auth-page">
+    <div class="auth-card">
+      <span class="brand-mark brand-mark-large" aria-hidden="true">B</span>
+      <h1>С возвращением</h1>
+      <p>Войдите, чтобы продолжить свою ленту.</p>
+      <form method="post" class="styled-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-error-box">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+          <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="button button-primary button-wide" type="submit">Войти</button>
+      </form>
+      <p class="auth-switch">Нет аккаунта? <a href="{% url 'accounts:register' %}">Зарегистрироваться</a></p>
+    </div>
+  </section>
+{% endblock %}
+

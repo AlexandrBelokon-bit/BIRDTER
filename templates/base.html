@@ -1,0 +1,117 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="BIRDTER — социальная сеть для коротких публикаций, идей и трендов.">
+  <title>{% block title %}BIRDTER{% endblock %}</title>
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="manifest" href="{% static 'site.webmanifest' %}">
+  <meta name="theme-color" content="#087f8c">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <script src="{% static 'js/main.js' %}" defer></script>
+  {% if request.resolver_match.app_name == 'messaging' %}<script src="{% static 'js/messaging.js' %}" defer></script>{% endif %}
+</head>
+<body>
+  <div class="site-shell">
+    <aside class="sidebar" aria-label="Основная навигация">
+      <div class="sidebar-inner">
+        <a class="brand" href="{% url 'posts:feed' %}" aria-label="BIRDTER — главная">
+          <span class="brand-mark" aria-hidden="true">B</span>
+          <span class="brand-name">BIRDTER</span>
+        </a>
+
+        <nav class="main-nav">
+          <a class="nav-link {% if request.resolver_match.url_name == 'feed' %}is-active{% endif %}" href="{% url 'posts:feed' %}">
+            <span aria-hidden="true">⌂</span><span>Главная</span>
+          </a>
+          <a class="nav-link {% if request.resolver_match.url_name == 'explore' %}is-active{% endif %}" href="{% url 'posts:explore' %}">
+            <span aria-hidden="true">◉</span><span>Обзор</span>
+          </a>
+          <a class="nav-link {% if request.resolver_match.url_name == 'trends' %}is-active{% endif %}" href="{% url 'posts:trends' %}">
+            <span aria-hidden="true">#</span><span>Тренды</span>
+          </a>
+          {% if user.is_authenticated %}
+            <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}is-active{% endif %}" href="{% url 'accounts:profile' user.username %}">
+              <span aria-hidden="true">○</span><span>Профиль</span>
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'inbox' or request.resolver_match.url_name == 'conversation' %}is-active{% endif %}" href="{% url 'messaging:inbox' %}">
+              <span aria-hidden="true">✉</span><span>Сообщения</span>
+            </a>
+          {% endif %}
+        </nav>
+
+        {% if user.is_authenticated %}
+          <a class="button button-primary button-wide" href="{% url 'posts:create' %}">Опубликовать</a>
+          <div class="account-switcher">
+            <a class="account-main" href="{% url 'accounts:profile' user.username %}">
+              <span class="avatar avatar-small">{% include "partials/avatar_content.html" with avatar_user=user %}</span>
+              <span><strong>{{ user.public_name }}</strong><small>@{{ user.username }}</small></span>
+            </a>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button class="text-button" type="submit">Выйти</button>
+            </form>
+          </div>
+        {% else %}
+          <a class="button button-primary button-wide" href="{% url 'login' %}">Войти</a>
+          <a class="button button-secondary button-wide" href="{% url 'accounts:register' %}">Регистрация</a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="content-column" id="main-content">
+      {% if messages %}
+        <div class="messages" aria-live="polite">
+          {% for message in messages %}
+            <div class="message message-{{ message.tags|default:'info' }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <aside class="right-rail" aria-label="Поиск и тренды">
+      <div class="right-rail-inner">
+        <form class="search-box" method="get" action="{% url 'posts:search' %}" role="search">
+          <span aria-hidden="true">⌕</span>
+          <label class="sr-only" for="global-search">Поиск в BIRDTER</label>
+          <input id="global-search" type="search" name="q" value="{{ request.GET.q }}" placeholder="Поиск в BIRDTER">
+        </form>
+
+        <section class="rail-card">
+          <div class="rail-card-header">
+            <h2>Сейчас в тренде</h2>
+            <a href="{% url 'posts:trends' %}">Все</a>
+          </div>
+          {% for trend in global_trends %}
+            <a class="trend-item" href="{% url 'posts:hashtag' trend.name %}">
+              <span>#{{ trend.name }}</span>
+              <small>{{ trend.recent_posts_count }} публикаций за неделю</small>
+            </a>
+          {% empty %}
+            <p class="rail-empty">Тренды появятся вместе с первыми хэштегами.</p>
+          {% endfor %}
+        </section>
+
+        <p class="rail-footer">BIRDTER · Portfolio project by Alex</p>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Мобильная навигация">
+    <a href="{% url 'posts:feed' %}" aria-label="Главная">⌂</a>
+    <a href="{% url 'posts:explore' %}" aria-label="Обзор">◉</a>
+    {% if user.is_authenticated %}
+      <a class="mobile-create" href="{% url 'posts:create' %}" aria-label="Новая публикация">+</a>
+      <a href="{% url 'accounts:profile' user.username %}" aria-label="Профиль">○</a>
+      <a href="{% url 'messaging:inbox' %}" aria-label="Сообщения">✉</a>
+    {% else %}
+      <a class="mobile-create" href="{% url 'login' %}" aria-label="Войти">↗</a>
+      <a href="{% url 'accounts:register' %}" aria-label="Регистрация">＋</a>
+    {% endif %}
+    <a href="{% url 'posts:trends' %}" aria-label="Тренды">#</a>
+  </nav>
+</body>
+</html>

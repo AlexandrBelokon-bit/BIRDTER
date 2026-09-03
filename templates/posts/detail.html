@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Публикация @{{ post.author.username }} · BIRDTER{% endblock %}
+{% block content %}
+  <header class="page-header page-header-back">
+    <a href="javascript:history.back()" aria-label="Назад">←</a><h1>Публикация</h1>
+  </header>
+  <section class="post-list post-detail">
+    {% include "partials/post_card.html" %}
+  </section>
+
+  <section class="comments-section" aria-labelledby="comments-heading">
+    <header class="comments-header">
+      <h2 id="comments-heading">Комментарии</h2>
+      <span>{{ post.comments_count|default:0 }}</span>
+    </header>
+    {% if user.is_authenticated %}
+      <form class="comment-composer" method="post" action="{% url 'comments:create' post.pk %}">
+        {% csrf_token %}
+        <span class="avatar avatar-small">{% include "partials/avatar_content.html" with avatar_user=user %}</span>
+        <div>
+          {{ comment_form.text }}
+          {% if comment_form.text.errors %}<div class="field-errors">{{ comment_form.text.errors }}</div>{% endif %}
+          <div class="comment-composer-footer">
+            <span>До 500 символов</span>
+            <button class="button button-primary" type="submit">Ответить</button>
+          </div>
+        </div>
+      </form>
+    {% else %}
+      <div class="comment-login-note">
+        <span>Войдите, чтобы оставить комментарий.</span>
+        <a class="button button-secondary" href="{% url 'login' %}?next={{ request.path }}">Войти</a>
+      </div>
+    {% endif %}
+
+    <div class="comment-list">
+      {% for comment in comments %}
+        <article class="comment-card">
+          <a class="avatar avatar-small" href="{% url 'accounts:profile' comment.author.username %}">
+            {% include "partials/avatar_content.html" with avatar_user=comment.author %}
+          </a>
+          <div class="comment-content">
+            <header class="comment-meta">
+              <a href="{% url 'accounts:profile' comment.author.username %}"><strong>{{ comment.author.public_name }}</strong></a>
+              <span>@{{ comment.author.username }}</span>
+              <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|timesince }} назад</time>
+              {% if user == comment.author %}
+                <span class="comment-owner-actions">
+                  <a href="{% url 'comments:edit' comment.pk %}">Изменить</a>
+                  <a class="danger-link" href="{% url 'comments:delete' comment.pk %}">Удалить</a>
+                </span>
+              {% endif %}
+            </header>
+            <p>{{ comment.text|linebreaksbr }}</p>
+          </div>
+        </article>
+      {% empty %}
+        <p class="comments-empty">Комментариев пока нет.</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

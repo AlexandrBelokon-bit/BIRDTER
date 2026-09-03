@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Удаление публикации · BIRDTER{% endblock %}
+{% block content %}
+  <header class="page-header"><h1>Удалить публикацию?</h1></header>
+  <section class="form-page">
+    <div class="confirm-card">
+      <p>«{{ object.text|truncatechars:180 }}»</p>
+      <span>Это действие нельзя отменить.</span>
+      <form method="post" class="form-actions">
+        {% csrf_token %}
+        <a class="button button-secondary" href="{{ object.get_absolute_url }}">Оставить</a>
+        <button class="button button-danger" type="submit">Удалить</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}
+

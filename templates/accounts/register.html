@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Регистрация · BIRDTER{% endblock %}
+{% block content %}
+  <section class="auth-page">
+    <div class="auth-card">
+      <span class="brand-mark brand-mark-large" aria-hidden="true">B</span>
+      <h1>Создайте аккаунт</h1>
+      <p>Публикуйте мысли, находите темы и собирайте свою ленту.</p>
+      <form method="post" class="styled-form">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="help-text">{{ field.help_text|safe }}</div>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button class="button button-primary button-wide" type="submit">Зарегистрироваться</button>
+      </form>
+      <p class="auth-switch">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+    </div>
+  </section>
+{% endblock %}
+

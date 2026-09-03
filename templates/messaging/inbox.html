@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Сообщения · BIRDTER{% endblock %}
+{% block content %}
+  <header class="page-header"><h1>Сообщения</h1></header>
+  <section class="conversation-list">
+    {% for conversation in conversations %}
+      {% with target=conversation.other_user %}
+        {% if target %}
+          <a class="conversation-row" href="{% url 'messaging:conversation' target.username %}">
+            <span class="avatar">{% include "partials/avatar_content.html" with avatar_user=target %}</span>
+            <span class="conversation-preview">
+              <strong>{{ target.public_name }}</strong>
+              <small>@{{ target.username }}</small>
+              {% with latest=conversation.messages.last %}
+                {% if latest %}<span>{{ latest.text|truncatechars:80 }}</span>{% endif %}
+              {% endwith %}
+            </span>
+            <time>{{ conversation.updated_at|timesince }} назад</time>
+          </a>
+        {% endif %}
+      {% endwith %}
+    {% empty %}
+      <div class="empty-state"><span aria-hidden="true">✉</span><h2>Диалогов пока нет</h2><p>Откройте профиль пользователя, чтобы начать переписку.</p></div>
+    {% endfor %}
+  </section>
+{% endblock %}

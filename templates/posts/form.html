@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Редактирование{% else %}Новая публикация{% endif %} · BIRDTER{% endblock %}
+{% block content %}
+  <header class="page-header"><h1>{% if object %}Редактировать публикацию{% else %}Новая публикация{% endif %}</h1></header>
+  <section class="form-page">
+    <form method="post" class="styled-form" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% if object and object.images.exists %}
+        <fieldset class="existing-media">
+          <legend>Текущие изображения</legend>
+          <div class="existing-media-grid">
+            {% for item in object.images.all %}
+              <label class="existing-media-item">
+                <img src="{{ item.image.url }}" alt="Изображение публикации">
+                <span><input type="checkbox" name="delete_images" value="{{ item.pk }}"> Удалить</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endif %}
+      {% if object and object.videos.exists %}
+        <fieldset class="existing-media">
+          <legend>Текущие видео</legend>
+          <div class="existing-media-grid">
+            {% for item in object.videos.all %}
+              <label class="existing-media-item">
+                <video controls preload="metadata">
+                  <source src="{{ item.video.url }}" type="{{ item.mime_type }}">
+                </video>
+                <span><input type="checkbox" name="delete_videos" value="{{ item.pk }}"> Удалить</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endif %}
+      {% for field in form %}
+        <div class="form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="help-text">{{ field.help_text|safe }}</div>{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <div class="form-actions">
+        <a class="button button-secondary" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'posts:feed' %}{% endif %}">Отмена</a>
+        <button class="button button-primary" type="submit">{% if object %}Сохранить{% else %}Опубликовать{% endif %}</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}
